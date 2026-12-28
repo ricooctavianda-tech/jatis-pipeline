@@ -23,6 +23,7 @@
     --ok: #22c55e;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; padding: 0; }
   body {
     background: var(--bg);
@@ -533,6 +534,7 @@ async function quickStage(row, stage) {
 // event bindings
 $('btnAdd').onclick = () => openForm(null);
 $('btnCancel').onclick = closeForm;
+$('formWrap').addEventListener('click', (e) => { if (e.target === $('formWrap')) closeForm(); });
 $('form').addEventListener('submit', submitForm);
 $('search').addEventListener('input', (e) => { state.search = e.target.value; renderList(); });
 $('filterGH').addEventListener('change', (e) => { state.filterGH = e.target.value; renderList(); });
