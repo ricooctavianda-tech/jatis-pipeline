@@ -1,4 +1,4 @@
-const CACHE = 'jatis-pipeline-v1';
+const CACHE = 'jatis-pipeline-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -23,19 +23,30 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(e.request));
     return;
   }
-  // Shell: cache-first dengan update di background.
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      const network = fetch(e.request)
+  // Navigasi HTML: network-first supaya update langsung terlihat, fallback cache.
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request)
         .then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, clone));
-          }
+          const clone = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', clone));
           return res;
         })
-        .catch(() => cached);
-      return cached || network;
-    })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  // Aset statis lain: cache-first.
+  e.respondWith(
+    caches.match(e.request).then((cached) =>
+      cached ||
+      fetch(e.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, clone));
+        }
+        return res;
+      })
+    )
   );
 });
